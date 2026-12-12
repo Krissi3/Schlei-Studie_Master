@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Schlei</title>
+<style>
+  :root {
+    --text: #1f2a33; --gedaempft: #56616b; --linie: #d9dccd; --flaeche: #ffffff;
+    --hintergrund: #f4f3ec; --akzent: #b8410e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--hintergrund); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 18px 24px 6px; }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: 0.2px; }
+  header p { margin: 4px 0 0; color: var(--gedaempft); font-size: 15px; }
+  main {
+    display: grid; gap: 16px; padding: 12px 24px 24px;
+    grid-template-columns: minmax(250px, 1fr) minmax(420px, 1.55fr) minmax(250px, 1fr);
+    align-items: start;
+  }
+  .spalte { display: grid; gap: 16px; }
+  .karte { position: sticky; top: 12px; }
+  .karte canvas { width: 100%; height: auto; display: block; border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+  .tafel { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 12px;
+    overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+  .tafel .bild { position: relative; aspect-ratio: 2 / 1; background: #dfe3d6; }
+  .tafel .bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tafel .platzhalter { position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; color: #6b7480; font-size: 14px; text-align: center; padding: 8px; }
+  .tafel .inhalt { padding: 12px 14px 14px; }
+  .kopf { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .nr { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: var(--akzent);
+    color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    border: 2px solid #fff; box-shadow: 0 0 0 1px var(--akzent); font-size: 16px; }
+  .tafel h2 { margin: 0; font-size: 17px; line-height: 1.25; }
+  .tafel p { margin: 0; font-size: 15.5px; line-height: 1.5; }
+  .nachweis { margin-top: 8px; font-size: 11px; color: #8a929a; }
+  @media (max-width: 1100px) {
+    main { grid-template-columns: 1fr 1fr; }
+    .karte { grid-column: 1 / -1; position: static; order: -1; }
+  }
+  @media (max-width: 700px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titel"></h1>
+  <p id="untertitel"></p>
+</header>
+<main>
+  <div class="spalte" id="links"></div>
+  <div class="karte"><canvas id="karte" width="1600" height="1104" aria-label="Schematische Karte der Schlei mit den Punkten 1 bis 6"></canvas></div>
+  <div class="spalte" id="rechts"></div>
+</main>
+<script src="inhalte.js"></script>
+<script src="karte.js"></script>
+<script>
+  const daten = window.SCHLEI;
+  document.getElementById("titel").textContent = daten.titel;
+  document.getElementById("untertitel").textContent = daten.untertitel;
+
+  // Karte zeichnen (dieselbe Funktion wie in der AR-Szene)
+  const cv = document.getElementById("karte");
+  cv.height = Math.round(cv.width / SchleiKarte.SEITENVERHAELTNIS);
+  SchleiKarte.zeichne(cv.getContext("2d"), cv.width, cv.height, daten.punkte);
+
+  // Infotafeln: 1–3 links, 4–6 rechts (gleiche Reihenfolge wie in der AR-Szene)
+  function tafel(p) {
+    const el = document.createElement("article");
+    el.className = "tafel";
+    const bild = document.createElement("div"); bild.className = "bild";
+    const img = new Image(); img.alt = p.titel; img.src = p.bild;
+    img.onerror = () => {
+      img.remove();
+      const ph = document.createElement("div"); ph.className = "platzhalter";
+      ph.textContent = "Bild " + p.nr + " fehlt – Datei " + p.bild + " einfügen";
+      bild.appendChild(ph);
+    };
+    bild.appendChild(img);
+    const inhalt = document.createElement("div"); inhalt.className = "inhalt";
+    const kopf = document.createElement("div"); kopf.className = "kopf";
+    const nr = document.createElement("div"); nr.className = "nr"; nr.textContent = p.nr;
+    const h = document.createElement("h2"); h.textContent = p.titel;
+    kopf.append(nr, h);
+    const t = document.createElement("p"); t.textContent = p.text;
+    inhalt.append(kopf, t);
+    if (p.bildnachweis) { const n = document.createElement("div"); n.className = "nachweis"; n.textContent = p.bildnachweis; inhalt.append(n); }
+    el.append(bild, inhalt);
+    return el;
+  }
+  const links = document.getElementById("links"), rechts = document.getElementById("rechts");
+  daten.punkte.forEach((p, i) => (i < 3 ? links : rechts).appendChild(tafel(p)));
+</script>
+</body>
+</html>

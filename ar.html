@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Schlei – AR</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1d2329; color: #f2f2f2;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  #vorschau { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+  #panel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    background: rgba(20, 26, 31, 0.92); border: 1px solid #3a4652; border-radius: 14px;
+    padding: 26px 30px; max-width: 520px; text-align: center; box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
+  #panel h1 { margin: 0 0 8px; font-size: 24px; }
+  #panel p { margin: 8px 0; color: #c9d1d8; line-height: 1.45; font-size: 15px; }
+  button { font: inherit; font-size: 20px; font-weight: 700; padding: 14px 28px; border-radius: 12px;
+    border: 0; background: #b8410e; color: #fff; cursor: pointer; margin-top: 10px; }
+  button:disabled { background: #5a636b; cursor: default; }
+  #hinweis { position: fixed; left: 12px; bottom: 12px; font-size: 13px; color: #c9d1d8;
+    background: rgba(0,0,0,0.45); padding: 8px 10px; border-radius: 8px; display: none; }
+  #schliessen { font-size: 14px; padding: 8px 14px; background: #3a4652; }
+</style>
+</head>
+<body>
+<canvas id="vorschau"></canvas>
+<div id="panel">
+  <h1>Die Schlei</h1>
+  <p id="status">Inhalte werden geladen …</p>
+  <button id="start" disabled>AR starten</button>
+  <p style="font-size:13px;color:#9aa6b1">Für die Versuchsleitung: Nach dem Start den rechten Controller auf die Tischmitte halten und die <b>Seitentaste (Grip)</b> drücken. Dann liegt die Karte dort auf dem Tisch.</p>
+  <button id="schliessen" style="display:none">Vorschau ansehen</button>
+</div>
+<div id="hinweis">Vorschau ohne Brille: Maus ziehen = umsehen, Mausrad = näher/weiter</div>
+<script src="inhalte.js"></script>
+<script src="karte.js"></script>
+<script src="ar.js"></script>
+</body>
+</html>
