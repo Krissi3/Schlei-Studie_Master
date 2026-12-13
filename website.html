@@ -1,43 +1,71 @@
 <!DOCTYPE html>
+<!--
+  ============================================================
+  website.html – die Website-Bedingung (Kontrollgruppe)
+  ============================================================
+  Eine Webseite besteht aus drei Sprachen:
+  - HTML  beschreibt den AUFBAU (Überschrift, Bereiche, Bilder).
+  - CSS   beschreibt das AUSSEHEN (Farben, Abstände, Spalten). Steht hier im <style>-Block.
+  - JavaScript füllt die Seite mit den INHALTEN aus inhalte.js. Steht unten im <script>-Block.
+
+  Ablauf beim Öffnen:
+  SCHRITT 1  Der Browser liest den Kopf (<head>) mit Titel und Gestaltung (CSS).
+  SCHRITT 2  Er baut das Grundgerüst (<body>): Kopfzeile und drei leere Spalten.
+  SCHRITT 3  Er lädt inhalte.js (Texte) und karte.js (Zeichenfunktion der Karte).
+  SCHRITT 4  Das Skript unten zeichnet die Karte in die mittlere Spalte
+             und setzt die Tafeln 1–3 links und 4–6 rechts ein.
+-->
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Die Schlei</title>
+<meta charset="utf-8">                                                  <!-- Umlaute richtig anzeigen -->
+<meta name="viewport" content="width=device-width, initial-scale=1">  <!-- passt die Seite an die Bildschirmbreite an -->
+<title>Die Schlei</title>                                               <!-- Text im Browser-Tab -->
 <style>
+  /* ---------- SCHRITT 1: Gestaltung (CSS) ---------- */
+
+  /* Farben an einer Stelle festlegen; unten werden sie mit var(--name) verwendet */
   :root {
     --text: #1f2a33; --gedaempft: #56616b; --linie: #d9dccd; --flaeche: #ffffff;
     --hintergrund: #f4f3ec; --akzent: #b8410e;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; }  /* Breitenangaben schließen Innenabstand und Rahmen ein */
   html, body { margin: 0; background: var(--hintergrund); color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+  /* Kopfzeile mit Titel und Untertitel */
   header { padding: 18px 24px 6px; }
   header h1 { margin: 0; font-size: 26px; letter-spacing: 0.2px; }
   header p { margin: 4px 0 0; color: var(--gedaempft); font-size: 15px; }
+
+  /* Das Raster: drei Spalten (links Tafeln 1–3, Mitte Karte, rechts Tafeln 4–6).
+     "1fr 1.55fr 1fr" heißt: Die Mitte ist gut anderthalbmal so breit wie die Seiten. */
   main {
     display: grid; gap: 16px; padding: 12px 24px 24px;
     grid-template-columns: minmax(250px, 1fr) minmax(420px, 1.55fr) minmax(250px, 1fr);
     align-items: start;
   }
-  .spalte { display: grid; gap: 16px; }
-  .karte { position: sticky; top: 12px; }
+  .spalte { display: grid; gap: 16px; }        /* Tafeln untereinander mit Abstand */
+  .karte { position: sticky; top: 12px; }      /* Karte bleibt beim Scrollen sichtbar */
   .karte canvas { width: 100%; height: auto; display: block; border-radius: 10px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+
+  /* Eine Infotafel: weiße Karte mit Bild oben und Text unten */
   .tafel { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 12px;
     overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
-  .tafel .bild { position: relative; aspect-ratio: 2 / 1; background: #dfe3d6; }
-  .tafel .bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tafel .bild { position: relative; aspect-ratio: 2 / 1; background: #dfe3d6; }   /* Bildformat 2:1 */
+  .tafel .bild img { width: 100%; height: 100%; object-fit: cover; display: block; } /* Foto füllt die Fläche, Ränder werden abgeschnitten */
   .tafel .platzhalter { position: absolute; inset: 0; display: flex; align-items: center;
     justify-content: center; color: #6b7480; font-size: 14px; text-align: center; padding: 8px; }
   .tafel .inhalt { padding: 12px 14px 14px; }
-  .kopf { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .kopf { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }       /* Nummer und Überschrift nebeneinander */
   .nr { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: var(--akzent);
     color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center;
-    border: 2px solid #fff; box-shadow: 0 0 0 1px var(--akzent); font-size: 16px; }
+    border: 2px solid #fff; box-shadow: 0 0 0 1px var(--akzent); font-size: 16px; }   /* runder Nummernkreis wie auf der Karte */
   .tafel h2 { margin: 0; font-size: 17px; line-height: 1.25; }
   .tafel p { margin: 0; font-size: 15.5px; line-height: 1.5; }
-  .nachweis { margin-top: 8px; font-size: 11px; color: #8a929a; }
+  .nachweis { margin-top: 8px; font-size: 11px; color: #8a929a; }                     /* Bildnachweis klein und grau */
+
+  /* Schmalere Bildschirme: erst zwei Spalten mit der Karte oben, dann eine Spalte */
   @media (max-width: 1100px) {
     main { grid-template-columns: 1fr 1fr; }
     .karte { grid-column: 1 / -1; position: static; order: -1; }
@@ -46,31 +74,40 @@
 </style>
 </head>
 <body>
+<!-- ---------- SCHRITT 2: Grundgerüst (HTML) ---------- -->
 <header>
-  <h1 id="titel"></h1>
+  <h1 id="titel"></h1>        <!-- wird in Schritt 4 mit "Die Schlei" gefüllt -->
   <p id="untertitel"></p>
 </header>
 <main>
-  <div class="spalte" id="links"></div>
-  <div class="karte"><canvas id="karte" width="1600" height="1104" aria-label="Schematische Karte der Schlei mit den Punkten 1 bis 6"></canvas></div>
-  <div class="spalte" id="rechts"></div>
+  <div class="spalte" id="links"></div>    <!-- hier landen die Tafeln 1–3 -->
+  <div class="karte"><canvas id="karte" width="1600" height="1104" aria-label="Schematische Karte der Schlei mit den Punkten 1 bis 6"></canvas></div>  <!-- Zeichenfläche für die Karte -->
+  <div class="spalte" id="rechts"></div>   <!-- hier landen die Tafeln 4–6 -->
 </main>
-<script src="inhalte.js"></script>
-<script src="karte.js"></script>
+
+<!-- ---------- SCHRITT 3: Inhalte und Kartenfunktion laden ---------- -->
+<script src="inhalte.js"></script>   <!-- stellt window.SCHLEI bereit -->
+<script src="karte.js"></script>     <!-- stellt SchleiKarte.zeichne(...) bereit -->
+
+<!-- ---------- SCHRITT 4: Seite mit Inhalten füllen (JavaScript) ---------- -->
 <script>
-  const daten = window.SCHLEI;
+  const daten = window.SCHLEI;   // die Inhalte aus inhalte.js
+
+  // 4a: Titel und Untertitel einsetzen
   document.getElementById("titel").textContent = daten.titel;
   document.getElementById("untertitel").textContent = daten.untertitel;
 
-  // Karte zeichnen (dieselbe Funktion wie in der AR-Szene)
+  // 4b: Karte zeichnen (dieselbe Funktion wie in der AR-Szene)
   const cv = document.getElementById("karte");
-  cv.height = Math.round(cv.width / SchleiKarte.SEITENVERHAELTNIS);
+  cv.height = Math.round(cv.width / SchleiKarte.SEITENVERHAELTNIS);   // Höhe passend zum Kartenausschnitt
   SchleiKarte.zeichne(cv.getContext("2d"), cv.width, cv.height, daten.punkte);
 
-  // Infotafeln: 1–3 links, 4–6 rechts (gleiche Reihenfolge wie in der AR-Szene)
+  // 4c: Eine Infotafel als HTML-Element bauen. p ist ein Punkt aus inhalte.js.
   function tafel(p) {
-    const el = document.createElement("article");
+    const el = document.createElement("article");   // <article class="tafel">
     el.className = "tafel";
+
+    // Bildbereich; fehlt die Bilddatei, erscheint ein grauer Platzhalter mit Hinweis
     const bild = document.createElement("div"); bild.className = "bild";
     const img = new Image(); img.alt = p.titel; img.src = p.bild;
     img.onerror = () => {
@@ -80,6 +117,8 @@
       bild.appendChild(ph);
     };
     bild.appendChild(img);
+
+    // Textbereich: Nummer + Überschrift, darunter der Text und der Bildnachweis
     const inhalt = document.createElement("div"); inhalt.className = "inhalt";
     const kopf = document.createElement("div"); kopf.className = "kopf";
     const nr = document.createElement("div"); nr.className = "nr"; nr.textContent = p.nr;
@@ -87,10 +126,16 @@
     kopf.append(nr, h);
     const t = document.createElement("p"); t.textContent = p.text;
     inhalt.append(kopf, t);
-    if (p.bildnachweis) { const n = document.createElement("div"); n.className = "nachweis"; n.textContent = p.bildnachweis; inhalt.append(n); }
+    if (p.bildnachweis) {
+      const n = document.createElement("div"); n.className = "nachweis"; n.textContent = p.bildnachweis;
+      inhalt.append(n);
+    }
     el.append(bild, inhalt);
     return el;
   }
+
+  // 4d: Tafeln verteilen: die ersten drei (i = 0, 1, 2) links, die übrigen rechts.
+  //     Dieselbe Reihenfolge wie in der AR-Szene (dort obere und untere Reihe).
   const links = document.getElementById("links"), rechts = document.getElementById("rechts");
   daten.punkte.forEach((p, i) => (i < 3 ? links : rechts).appendChild(tafel(p)));
 </script>

@@ -1,5 +1,7 @@
 /*
-  AR-Szene für die Meta Quest 3 (WebXR, Passthrough).
+  ============================================================
+  ar.js – die AR-Szene für die Meta Quest 3
+  ============================================================
   Eine Karte der Schlei liegt auf dem realen Tisch, darüber schweben sechs Infotafeln
   in zwei Reihen (1–3 oben, 4–6 unten), mit denselben Texten und Bildern wie auf der Website.
 
@@ -8,11 +10,30 @@
   - Rechten Controller auf die Tischmitte halten und die Seitentaste (Grip) drücken:
     Die Karte liegt dann genau dort. Erneutes Drücken setzt sie neu.
   - Ohne Brille (PC) zeigt die Seite eine Vorschau.
+
+  Die Technik in einem Satz: Der Browser der Quest bietet über "WebXR" eine AR-Sitzung an.
+  In ihr zeichnen wir mit "WebGL" (Grafikkarte) für jedes Auge ein Bild, und die Brille legt
+  es über das Kamerabild der Umgebung (Passthrough).
+
+  SCHRITT 0  Einstellungen (Größen und Abstände in Metern)
+  SCHRITT 1  Mathematik: 4×4-Matrizen zum Verschieben, Drehen und Skalieren im Raum
+  SCHRITT 2  WebGL vorbereiten: kleines Grafikprogramm (Shader) und ein Rechteck als Grundform
+  SCHRITT 3  Texturen: Bilder an die Grafikkarte übergeben
+  SCHRITT 4  Tafeln, Nummern und Hinweis zuerst als normales 2D-Bild (Canvas) malen
+  SCHRITT 5  Szene anordnen: wo Karte, Stecknadeln und Tafeln im Raum stehen
+  SCHRITT 6  Szene zeichnen (für jedes Auge, viele Male pro Sekunde)
+  SCHRITT 7  Vorschau am PC ohne Brille
+  SCHRITT 8  WebXR: AR-Sitzung starten, Controller abfragen, Bild für jedes Auge ausgeben
+  SCHRITT 9  Start: Inhalte laden, Texturen bauen, prüfen ob AR verfügbar ist
+
+  Hinweis: Dieser Code arbeitet ohne Hilfsbibliothek direkt mit WebGL und ist deshalb
+  technisch. Für einen eigenen Nachbau sind Bibliotheken wie A-Frame oder three.js einfacher.
 */
 (function () {
   "use strict";
 
-  // ---------- Einstellungen (nach dem Pretest anpassbar) ----------
+  // ---------- SCHRITT 0: Einstellungen (nach dem Pretest anpassbar) ----------
+  // Alle Maße in Metern. Nach einer Änderung die Datei neu hochladen und die Seite in der Brille neu laden.
   const CFG = {
     kartenBreite: 0.70,       // Meter
     tafelBreite: 0.36,        // Meter
@@ -25,6 +46,7 @@
     stecknadeln: true         // kleine Nummern-Stecknadeln über den Punkten
   };
 
+  // Verweise auf die Inhalte (inhalte.js) und auf die Elemente der Seite ar.html
   const daten = window.SCHLEI;
   const statusEl = document.getElementById("status");
   const startBtn = document.getElementById("start");
@@ -33,7 +55,11 @@
   const hinweis = document.getElementById("hinweis");
   const canvas = document.getElementById("vorschau");
 
-  // ---------- Matrizen (spaltenweise, wie WebGL) ----------
+  // ---------- SCHRITT 1: Matrizen ----------
+  // Eine 4×4-Matrix beschreibt, wo und wie ein Objekt im Raum steht.
+  // trans = verschieben, rotX/rotY = drehen, scale = vergrößern, mul = zwei Schritte kombinieren,
+  // persp = Kamera-Perspektive, lookAt = Blickrichtung der Vorschau-Kamera, punkt = Punkt umrechnen.
+  // Gespeichert wird spaltenweise, so wie WebGL es erwartet.
   const M = {
     ident() { const m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; },
     mul(a, b) {
@@ -72,10 +98,15 @@
     }
   };
 
-  // ---------- WebGL ----------
+  // ---------- SCHRITT 2: WebGL vorbereiten ----------
+  // getContext("webgl2") holt die Grafikschnittstelle; xrCompatible erlaubt die Nutzung in WebXR,
+  // alpha: true lässt durchsichtige Stellen zu, damit dort das Kamerabild der Brille zu sehen ist.
   const gl = canvas.getContext("webgl2", { xrCompatible: true, alpha: true, antialias: true, premultipliedAlpha: true });
   if (!gl) { statusEl.textContent = "WebGL 2 wird von diesem Browser nicht unterstützt."; return; }
 
+  // Ein Shader ist ein Mini-Programm, das auf der Grafikkarte läuft.
+  // Vertex-Shader: rechnet die Ecken eines Objekts in Bildschirmpositionen um (mit der Matrix uMVP).
+  // Fragment-Shader: bestimmt die Farbe jedes Bildpunkts (aus der Textur oder einer festen Farbe).
   function shader(typ, quelle) {
     const s = gl.createShader(typ); gl.shaderSource(s, quelle); gl.compileShader(s);
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
@@ -95,6 +126,8 @@
     mvp: gl.getUniformLocation(prog, "uMVP"), tex: gl.getUniformLocation(prog, "uTex"),
     farbe: gl.getUniformLocation(prog, "uFarbe"), mitTex: gl.getUniformLocation(prog, "uMitTex")
   };
+  // Grundform: ein Rechteck aus zwei Dreiecken (4 Ecken mit Position x,y,z und Bildkoordinate u,v).
+  // Karte, Tafeln, Nummern und Stecknadeln sind alle dieses Rechteck, nur verschieden groß und gedreht.
   const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
   const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
@@ -106,6 +139,9 @@
   gl.enableVertexAttribArray(loc.uv); gl.vertexAttribPointer(loc.uv, 2, gl.FLOAT, false, 20, 12);
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
 
+  // ---------- SCHRITT 3: Texturen ----------
+  // Übergibt ein Bild (Canvas oder Foto) an die Grafikkarte. Mipmaps und anisotrope Filterung
+  // sorgen dafür, dass Text auch schräg und aus der Entfernung scharf bleibt.
   function textur(quelle) {
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -120,8 +156,12 @@
     return t;
   }
 
-  // ---------- Inhalte auf Canvas zeichnen ----------
+  // ---------- SCHRITT 4: Inhalte als 2D-Bilder malen ----------
+  // Jede Tafel wird erst wie ein Plakat auf ein unsichtbares Canvas gemalt (Bild, Nummer, Titel,
+  // Text, Bildnachweis) und dann in Schritt 3 als Textur auf ein Rechteck im Raum gelegt.
+  // Maße in Pixeln: TB = Breite der Tafel, RAND = Innenabstand, *_PX = Schriftgrößen.
   const SCHRIFT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+  // Zerlegt einen Text in Zeilen, die in die angegebene Breite passen
   function umbrechen(ctx, text, breite) {
     const woerter = text.split(/\s+/), zeilen = []; let z = "";
     for (const w of woerter) {
@@ -135,6 +175,7 @@
   const BILD_H = Math.round(INNEN / 2); // Bildformat 2:1 wie auf der Website
   const TITEL_PX = 46, TITEL_LH = 56, TEXT_PX = 40, TEXT_LH = 56, NACHWEIS_PX = 20;
 
+  // Berechnet vorab, wie hoch eine Tafel wird (damit alle sechs Tafeln gleich hoch sind)
   function tafelLayout(ctx, p) {
     let y = RAND + BILD_H;
     if (p.bildnachweis) y += 34;
@@ -148,6 +189,7 @@
     return { hoehe: y, titelZeilen, textZeilen };
   }
 
+  // Malt eine komplette Tafel: weißer Hintergrund, Foto (auf 2:1 zugeschnitten), Nummer, Titel, Text
   function zeichneTafel(p, bild, H) {
     const c = document.createElement("canvas"); c.width = TB; c.height = H;
     const ctx = c.getContext("2d");
@@ -193,6 +235,7 @@
     return c;
   }
 
+  // Runde Nummer für die Stecknadeln über der Karte
   function zeichneNummer(nr) {
     const c = document.createElement("canvas"); c.width = c.height = 256;
     const ctx = c.getContext("2d");
@@ -203,6 +246,7 @@
     return c;
   }
 
+  // Hinweisschild "Karte platzieren", nur sichtbar bis zur ersten Platzierung mit dem Controller
   function zeichneHinweis() {
     const c = document.createElement("canvas"); c.width = 1024; c.height = 260;
     const ctx = c.getContext("2d");
@@ -215,15 +259,21 @@
     return c;
   }
 
+  // Lädt ein Foto; fehlt die Datei, kommt null zurück und die Tafel zeigt einen Platzhalter
   function ladeBild(src) {
     return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
   }
 
-  // ---------- Szene ----------
+  // ---------- SCHRITT 5: Szene anordnen ----------
+  // mPlatz = Lage der Kartenmitte im Raum (wird durch den Controller gesetzt).
+  // Alles andere (Tafeln, Nadeln) wird relativ zur Kartenmitte angeordnet und wandert mit.
   let tex = null, kartenH = 0, tafelH = 0, tafelPos = [], markerLokal = [];
   let mPlatz = M.trans(0, 0.75, 0), platziert = false, vomNutzerPlatziert = false;
   const PIN_H = 0.07, PIN_D = 0.034;
 
+  // Tafeln auf einem Bogen um die Teilnehmenden: drei Spalten (links, Mitte, rechts im Winkel
+  // spaltenWinkel), zwei Reihen (1–3 oben, 4–6 unten). Jede Tafel wird zur Person hin gedreht.
+  // Die Stecknadeln bekommen ihre Lage aus ort in inhalte.js, umgerechnet auf die Kartengröße.
   function berechneLayout() {
     const V = [0, 0, CFG.betrachterAbstand];
     const winkel = [-CFG.spaltenWinkel, 0, CFG.spaltenWinkel].map(w => w * Math.PI / 180);
@@ -241,6 +291,7 @@
     });
   }
 
+  // Setzt die Kartenmitte auf Punkt O und dreht die Szene so, dass sie in Richtung f zeigt
   function platziere(O, f) {
     const l = Math.hypot(f[0], f[2]) || 1;
     const yaw = Math.atan2(-f[0] / l, -f[2] / l);
@@ -248,6 +299,7 @@
     platziert = true;
   }
 
+  // Zeichnet das Grund-Rechteck mit einer Matrix und entweder einer Textur oder einer Farbe
   function quad(mvp, t, farbe) {
     gl.uniformMatrix4fv(loc.mvp, false, mvp);
     if (t) { gl.uniform1i(loc.mitTex, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(loc.tex, 0); }
@@ -255,6 +307,9 @@
     gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
   }
 
+  // ---------- SCHRITT 6: Szene zeichnen ----------
+  // view/proj = Lage und Optik des Auges (kommen von der Brille oder der Vorschau-Kamera).
+  // Reihenfolge: (Tisch nur in der Vorschau) -> Karte flach -> Stecknadeln -> Tafeln -> Hinweis.
   function zeichneSzene(view, proj, kopf, mitTisch) {
     gl.useProgram(prog); gl.bindVertexArray(vao);
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
@@ -292,7 +347,9 @@
     }
   }
 
-  // ---------- Vorschau ohne Brille ----------
+  // ---------- SCHRITT 7: Vorschau am PC ----------
+  // Ohne Brille wird dieselbe Szene mit einer virtuellen Kamera gezeigt.
+  // Maus ziehen = umsehen (yaw/pitch), Mausrad = vor und zurück.
   let vorschauAktiv = true, auge = [0, 1.62, 0.95], yaw = 0, pitch = -0.38;
   function vorschauGroesse() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -325,11 +382,14 @@
   }, { passive: false });
   window.addEventListener("resize", vorschauGroesse);
 
-  // ---------- WebXR ----------
+  // ---------- SCHRITT 8: WebXR ----------
+  // Die AR-Sitzung liefert für jedes Bild die Lage des Kopfes und beider Augen.
+  // Pro Bild wird die Szene zweimal gezeichnet (linkes und rechtes Auge).
   let xrSitzung = null, xrRaum = null;
   function vorwaerts(q) {
     return [-2 * (q.x * q.z + q.w * q.y), 0, -(1 - 2 * (q.x * q.x + q.y * q.y))];
   }
+  // Seitentaste (squeeze): Karte an die Position des Controllers legen, ausgerichtet vom Kopf weg
   function platziereMitController(e) {
     const src = e.inputSource, raum = src.gripSpace || src.targetRaySpace;
     const p = e.frame.getPose(raum, xrRaum), v = e.frame.getViewerPose(xrRaum);
@@ -340,6 +400,7 @@
     platziere([a.x, a.y, a.z], f);
     vomNutzerPlatziert = true;
   }
+  // Wird für jedes Bild in der Brille aufgerufen (ca. 72–120-mal pro Sekunde)
   function xrFrame(t, frame) {
     const s = frame.session; s.requestAnimationFrame(xrFrame);
     const pose = frame.getViewerPose(xrRaum); if (!pose) return;
@@ -357,6 +418,8 @@
       zeichneSzene(view.transform.inverse.matrix, view.projectionMatrix, kopf, false);
     }
   }
+  // Startet die AR-Sitzung ("immersive-ar"). local-floor = Koordinaten mit dem Boden als Höhe 0.
+  // Hintergrund wird durchsichtig gelöscht (clearColor 0,0,0,0), damit man die echte Umgebung sieht.
   async function starteAR() {
     try {
       const s = await navigator.xr.requestSession("immersive-ar", { optionalFeatures: ["local-floor", "hand-tracking"] });
@@ -376,7 +439,9 @@
     }
   }
 
-  // ---------- Start ----------
+  // ---------- SCHRITT 9: Start ----------
+  // Lädt Fotos, malt Tafeln und Karte, baut die Texturen, startet die Vorschau
+  // und prüft, ob der Browser AR kann (nur in der Brille über HTTPS der Fall).
   async function init() {
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const bilder = await Promise.all(daten.punkte.map(p => ladeBild(p.bild)));

@@ -1,15 +1,34 @@
 /*
-  Schematische Karte der Schlei, gezeichnet auf ein Canvas.
-  Wird von der Website UND der AR-Szene verwendet, damit beide dieselbe Karte zeigen.
-  Hinweis: Die Umrisse sind vereinfacht und nicht maßstabsgetreu.
+  ============================================================
+  karte.js – die schematische Karte der Schlei
+  ============================================================
+  Die Karte ist kein Foto, sondern wird mit Zeichenbefehlen auf ein <canvas>
+  (eine Zeichenfläche im Browser) gemalt. Website UND AR-Szene rufen dieselbe
+  Funktion auf, deshalb zeigen beide genau dieselbe Karte.
+  Die Umrisse sind vereinfacht und nicht maßstabsgetreu.
+
+  SCHRITT 1  Kartenausschnitt festlegen und Koordinaten in Pixel umrechnen
+  SCHRITT 2  Daten: Mittellinie der Schlei, Noor, Küste, Ortsnamen
+  SCHRITT 3  Mittellinie glätten (weiche Kurven statt Ecken)
+  SCHRITT 4  Zeichnen: Land, Ostsee, Schlei, Beschriftungen, Nummern, Titel, Nordpfeil
+  SCHRITT 5  Funktionen für website.html und ar.js bereitstellen
+
+  Canvas-Grundbefehle, die unten vorkommen:
+  beginPath() neue Form beginnen · moveTo/lineTo Linie zu einem Punkt ·
+  arc/ellipse Kreis/Ellipse · fill() Fläche füllen · stroke() Umriss zeichnen ·
+  fillText() Text schreiben. Die Farbe davor setzt fillStyle bzw. strokeStyle.
 */
 (function () {
-  // Kartenausschnitt (Längen-/Breitengrad)
+  // ---------- SCHRITT 1: Kartenausschnitt ----------
+  // Ausschnitt in Längen- und Breitengraden (Westen/Osten, Süden/Norden)
   const LON0 = 9.50, LON1 = 10.10, LAT0 = 54.465, LAT1 = 54.705;
+  // In 54,6° Breite ist ein Längengrad nur ca. 0,58-mal so breit wie ein Breitengrad hoch.
+  // Damit die Karte nicht verzerrt ist, fließt dieser Faktor ins Seitenverhältnis ein.
   const COSLAT = Math.cos(54.59 * Math.PI / 180);
   const SEITENVERHAELTNIS = ((LON1 - LON0) * COSLAT) / (LAT1 - LAT0); // Breite : Höhe
 
-  // Mittellinie der Schlei: [Länge, Breite, halbe Breite in km] (vereinfacht)
+  // ---------- SCHRITT 2: Kartendaten ----------
+  // Mittellinie der Schlei von Schleswig (Westen) bis Schleimünde (Osten): [Länge, Breite, halbe Breite in km] (vereinfacht)
   const SCHLEI = [
     [9.548, 54.517, 0.16], [9.570, 54.511, 0.30], [9.598, 54.505, 0.50],
     [9.632, 54.503, 0.32], [9.660, 54.503, 0.14], [9.688, 54.508, 0.80],
@@ -33,6 +52,8 @@
     { name: "Arnis", lon: 9.928, lat: 54.630, dx: -1, dy: 0 }
   ];
 
+  // Umrechnung: geografische Koordinate -> Pixel auf der Zeichenfläche (W breit, H hoch).
+  // Norden ist oben, deshalb wird die y-Achse umgedreht (LAT1 - lat).
   function proj(lon, lat, W, H) {
     return {
       x: ((lon - LON0) / (LON1 - LON0)) * W,
@@ -43,9 +64,12 @@
   function normiert(lon, lat) {
     return { u: (lon - LON0) / (LON1 - LON0), v: (LAT1 - lat) / (LAT1 - LAT0) };
   }
+  // Kilometer in Pixel (1 Breitengrad = ca. 111 km)
   function kmZuPx(km, H) { return (km / 111.0) / (LAT1 - LAT0) * H; }
 
-  // Catmull-Rom-Glättung der Mittellinie
+  // ---------- SCHRITT 3: Glätten ----------
+  // Catmull-Rom-Kurve: legt zwischen je zwei Punkten der Mittellinie weitere Punkte auf
+  // einer weichen Kurve an, damit die Schlei nicht eckig aussieht.
   function glaetten(pts, schritte) {
     const out = [];
     for (let i = 0; i < pts.length - 1; i++) {
@@ -60,6 +84,8 @@
     return out;
   }
 
+  // ---------- SCHRITT 4: Zeichnen ----------
+  // ctx = Zeichenwerkzeug des Canvas, W/H = Größe in Pixeln, punkte = Liste aus inhalte.js
   function zeichne(ctx, W, H, punkte) {
     const wasser = "#8ec3e6", wasserRand = "#5d93bf", land = "#e8ead6", landRand = "#cfd3b8";
     ctx.save();
@@ -82,7 +108,8 @@
     ctx.fillStyle = wasser; ctx.fill();
     ctx.strokeStyle = wasserRand; ctx.lineWidth = Math.max(2, W / 600); ctx.stroke();
 
-    // Schlei als Fläche aus geglätteter Mittellinie
+    // Schlei als Fläche: Für jeden Punkt der Mittellinie wird links und rechts im Abstand
+    // der halben Breite ein Randpunkt gesetzt. Beide Ränder zusammen ergeben die Wasserfläche.
     const linie = glaetten(SCHLEI, 10).map(p => {
       const q = proj(p[0], p[1], W, H); return { x: q.x, y: q.y, r: kmZuPx(p[2], H) };
     });
@@ -131,7 +158,7 @@
       beschriftung(o.name, p.x + o.dx * fs * 0.5, p.y + o.dy * fs * 0.85, fs * 0.9, "#2b2b2b", false, ax);
     }
 
-    // Nummern der Infopunkte
+    // Nummern der Infopunkte: oranger Kreis mit weißer Zahl an der Stelle ort aus inhalte.js
     const rB = fs * 0.85;
     for (const pt of (punkte || [])) {
       const p = proj(pt.ort.lon, pt.ort.lat, W, H);
@@ -174,5 +201,7 @@
     ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
   }
 
+  // ---------- SCHRITT 5: Bereitstellen ----------
+  // Über window.SchleiKarte können website.html und ar.js die Funktionen aufrufen.
   window.SchleiKarte = { zeichne, normiert, SEITENVERHAELTNIS, rundRechteck };
 })();
