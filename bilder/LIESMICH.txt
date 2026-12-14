@@ -4,18 +4,24 @@ Bilder für die Infopunkte
 Lege hier sechs Fotos ab, genau so benannt:
 1.jpg  2.jpg  3.jpg  4.jpg  5.jpg  6.jpg
 
+Außerdem liegt hier karte.jpg: der Kartenausschnitt aus OpenStreetMap (© OpenStreetMap-Mitwirkende,
+openstreetmap.org/copyright). Die Datei gehört dazu und muss mit hochgeladen werden.
+
 Website und AR-Szene laden beide diese Dateien. Fehlt ein Bild, zeigen beide einen grauen Platzhalter.
 
 Die sechs Fotos unten stammen von Wikimedia Commons. Dateinamen, Urheber und Lizenz wurden am
 13.12.2026 auf den Commons-Dateiseiten geprüft. Die Bildnachweise stehen schon in inhalte.js.
 
-Nr  Datei auf Wikimedia Commons                                      Urheber          Lizenz
-1   Mündung Schlei.jpg                                                Nexo20           CC BY-SA 4.0
-2   Rapsblüte in typischer Knicklandschaft im Naturpark Schlei.jpg    ThomasLendt      CC BY-SA 4.0
-3   Ein Fischerboot am Ufer der Schlei.jpg                            JuttaGreen       CC BY-SA 4.0
-4   Haithabu-Wikingerhaeuser.JPG                                      Frank Baldus     gemeinfrei (Public domain)
-5   12-08 Kappeln Heringszaun 07.JPG                                  Achim Raschka    CC BY-SA 4.0
-6   Arnis, view across the Schlei.jpg                                 Dguendel         CC BY 3.0
+Datei   Infopunkt (seit 13.12.)   Datei auf Wikimedia Commons                                   Urheber          Lizenz
+1.jpg   6 Schleimünde             Mündung Schlei.jpg                                             Nexo20           CC BY-SA 4.0
+2.jpg   2 Naturpark Schlei        Rapsblüte in typischer Knicklandschaft im Naturpark Schlei.jpg ThomasLendt      CC BY-SA 4.0
+3.jpg   3 Nachhaltiges Reiseziel  Ein Fischerboot am Ufer der Schlei.jpg                         JuttaGreen       CC BY-SA 4.0
+4.jpg   1 Haithabu                Haithabu-Wikingerhaeuser.JPG                                   Frank Baldus     gemeinfrei (Public domain)
+5.jpg   5 Heringszaun Kappeln     12-08 Kappeln Heringszaun 07.JPG                               Achim Raschka    CC BY-SA 4.0
+6.jpg   4 Arnis                   Arnis, Anleger -- 2023 -- 1091.jpg                             Dietmar Rabich   CC BY-SA 4.0
+
+Die Dateinamen 1.jpg bis 6.jpg sind geblieben, obwohl die Infopunkte seit dem 13.12.2026
+von West nach Ost neu nummeriert sind. Welches Foto zu welchem Punkt gehört, steht in inhalte.js.
 
 Direkt-Links (öffnen das Foto in 1600 Pixel Breite; Rechtsklick > "Bild speichern unter",
 dann als 1.jpg usw. in diesen Ordner speichern):
@@ -25,7 +31,7 @@ dann als 1.jpg usw. in diesen Ordner speichern):
 3  https://commons.wikimedia.org/wiki/Special:FilePath/Ein_Fischerboot_am_Ufer_der_Schlei.jpg?width=1600
 4  https://commons.wikimedia.org/wiki/Special:FilePath/Haithabu-Wikingerhaeuser.JPG?width=1600
 5  https://commons.wikimedia.org/wiki/Special:FilePath/12-08_Kappeln_Heringszaun_07.JPG?width=1600
-6  https://commons.wikimedia.org/wiki/Special:FilePath/Arnis,_view_across_the_Schlei.jpg?width=1600
+6  https://commons.wikimedia.org/wiki/Special:FilePath/Arnis,_Anleger_--_2023_--_1091.jpg?width=1600
 
 Dateiseiten mit allen Angaben zur Lizenz (für dein Abbildungsverzeichnis):
 https://commons.wikimedia.org/wiki/File:Mündung_Schlei.jpg   (entsprechend für die anderen Dateinamen)
