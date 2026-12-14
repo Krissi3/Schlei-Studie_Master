@@ -52,7 +52,7 @@
   /* Eine Infotafel: weiße Karte mit Bild oben und Text unten */
   .tafel { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 12px;
     overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
-  .tafel .bild { position: relative; aspect-ratio: 2 / 1; background: #dfe3d6; }   /* Bildformat 2:1 */
+  .tafel .bild { position: relative; aspect-ratio: 3 / 2; background: #dfe3d6; }   /* Bildformat 3:2 (seit 14.12.2026, vorher 2:1) */
   .tafel .bild img { width: 100%; height: 100%; object-fit: cover; display: block; } /* Foto füllt die Fläche, Ränder werden abgeschnitten */
   .tafel .platzhalter { position: absolute; inset: 0; display: flex; align-items: center;
     justify-content: center; color: #6b7480; font-size: 14px; text-align: center; padding: 8px; }
@@ -81,7 +81,7 @@
 </header>
 <main>
   <div class="spalte" id="links"></div>    <!-- hier landen die Tafeln 1–3 -->
-  <div class="karte"><canvas id="karte" width="1600" height="1104" aria-label="Schematische Karte der Schlei mit den Punkten 1 bis 6"></canvas></div>  <!-- Zeichenfläche für die Karte -->
+  <div class="karte"><canvas id="karte" width="1600" height="1104" aria-label="Karte der Schlei (OpenStreetMap) mit den Punkten 1 bis 6"></canvas></div>  <!-- Zeichenfläche für die Karte -->
   <div class="spalte" id="rechts"></div>   <!-- hier landen die Tafeln 4–6 -->
 </main>
 
@@ -100,7 +100,8 @@
   // 4b: Karte zeichnen (dieselbe Funktion wie in der AR-Szene)
   const cv = document.getElementById("karte");
   cv.height = Math.round(cv.width / SchleiKarte.SEITENVERHAELTNIS);   // Höhe passend zum Kartenausschnitt
-  SchleiKarte.zeichne(cv.getContext("2d"), cv.width, cv.height, daten.punkte);
+  // Das Kartenbild (bilder/karte.jpg) lädt im Hintergrund; gezeichnet wird, sobald es da ist.
+  SchleiKarte.laden().then(() => SchleiKarte.zeichne(cv.getContext("2d"), cv.width, cv.height, daten.punkte));
 
   // 4c: Eine Infotafel als HTML-Element bauen. p ist ein Punkt aus inhalte.js.
   function tafel(p) {

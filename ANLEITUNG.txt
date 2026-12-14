@@ -8,7 +8,7 @@ website.html   Website-Bedingung (2D, Laptop)
 ar.html        AR-Bedingung (Meta Quest 3, Passthrough)
 ar.js          Programmcode der AR-Szene
 inhalte.js     Texte, Bilder und Bildnachweise der sechs Infopunkte (für BEIDE Bedingungen)
-karte.js       Schematische Karte der Schlei (für BEIDE Bedingungen)
+karte.js       Karte der Schlei: OpenStreetMap-Ausschnitt bilder/karte.jpg mit Nummern (für BEIDE Bedingungen)
 bilder/        Hier kommen die Fotos 1.jpg bis 6.jpg hinein (siehe bilder/LIESMICH.txt)
 
 Beide Bedingungen lesen dieselben Dateien inhalte.js, karte.js und bilder/.
@@ -81,11 +81,36 @@ Ist der Text in der Brille zu klein, erhöhe tafelBreite (z. B. 0.40) oder verri
 
 Wichtig für die Masterarbeit
 ----------------------------
-- Die AR-Szene wurde am PC als Vorschau getestet, aber NICHT in einer echten Quest 3.
-  Prüfe im Pretest: Startet AR? Ist der Text gut lesbar? Liegt die Karte richtig auf dem Tisch?
-- Die Karte ist eine schematische, vereinfachte Darstellung. Sie wurde mit KI-Unterstützung erstellt.
-  Prüfe die Lage der Punkte grob mit einer echten Karte (z. B. OpenStreetMap).
-  Im Anhang kannst du sie als "eigene Darstellung" angeben und die KI-Unterstützung in deiner
-  KI-Erklärung nennen.
+- Die AR-Szene lief im Pretest auf der Quest 3. Prüfe weiter: Startet AR? Ist der Text gut lesbar?
+  Liegt die Karte richtig auf dem Tisch?
+- Die Karte ist seit 14.12.2026 ein Ausschnitt aus OpenStreetMap (Standardstil, Zoomstufe 12),
+  zusammengesetzt aus vier Bildschirmfotos von openstreetmap.org. Die Nummern, der Titel und der
+  Nordpfeil sind ergänzt. Unten rechts steht der Pflichthinweis "© OpenStreetMap-Mitwirkende".
+  In der Arbeit: "Kartengrundlage: © OpenStreetMap-Mitwirkende, openstreetmap.org/copyright;
+  eigene Bearbeitung".
 - Beide Bedingungen zeigen dieselben Texte, Bilder, Nummern und dieselbe Karte in derselben
   Reihenfolge (1–3, dann 4–6). Unterschiedlich ist nur das Medium. Das beschreibst du in 4.2.
+
+
+Änderungen nach dem Pretest (13.12.2026) – für Kapitel 4.4 dokumentieren
+------------------------------------------------------------------------
+- Kartenbeschriftung: Das weiße Kästchen passt sich jetzt der Textlänge an
+  ("nicht maßstabsgetreu" stand vorher über den Rand hinaus).
+- Reihenfolge: Die Infopunkte sind jetzt von West nach Ost nummeriert (1 Haithabu, 2 Naturpark Schlei,
+  3 Nachhaltiges Reiseziel, 4 Arnis, 5 Heringszaun Kappeln, 6 Schleimünde). Karte und Tafeln lassen sich
+  so von links nach rechts lesen. Texte unverändert.
+- Foto Arnis ersetzt: "Arnis, Anleger -- 2023 -- 1091.jpg" (Dietmar Rabich, CC BY-SA 4.0).
+- AR: Lange Bildnachweise werden umgebrochen; neue Einstellung "schaerfe" in ar.js (Renderauflösung).
+
+
+Änderungen am 14.12.2026 (nach weiterem Pretest) – ebenfalls für Kapitel 4.4
+---------------------------------------------------------------------------
+- Karte: schematische Zeichnung ersetzt durch einen Ausschnitt aus OpenStreetMap (bilder/karte.jpg).
+  Das Bild ist ein eigener Bildschirmausschnitt von openstreetmap.org vom 14.12.2026 (1630 x 1132 Pixel,
+  Zoomstufe 12). Nummern, Titel, Nordpfeil und OSM-Hinweis zeichnet karte.js darüber, das Bild selbst
+  bleibt unverändert. Die Bildränder (LON0/LON1/LAT_N/LAT_S in karte.js) wurden per Bildabgleich bestimmt.
+  Die Punkte 2 und 3 (Themen ohne festen Ort) liegen jetzt auf der Wasserfläche; die Punkte 5 und 6
+  sitzen an den Koordinaten der Commons-Fotoseiten.
+- Fotos größer: Bildformat 3:2 statt 2:1, auf der Website und in der AR-Szene gleich.
+  Dadurch sind die Tafeln etwas höher. Ist die obere Reihe in der Brille zu hoch, in ar.js
+  "untenAbstand" verkleinern (z. B. 0.08) oder "tafelBreite" verkleinern (z. B. 0.33).

@@ -43,7 +43,9 @@
     untenAbstand: 0.12,       // Unterkante der unteren Tafelreihe über dem Tisch (Meter)
     zeilenAbstand: 0.05,      // Lücke zwischen den Reihen (Meter)
     tischUnterAugen: 0.85,    // nur für die automatische Erstplatzierung (Meter)
-    stecknadeln: true         // kleine Nummern-Stecknadeln über den Punkten
+    stecknadeln: true,        // kleine Nummern-Stecknadeln über den Punkten
+    schaerfe: 1.4             // Renderauflösung: 1 = Standard der Brille, höher = schärfer, aber mehr Rechenlast.
+                              // Ruckelt das Bild, wieder auf 1.2 oder 1 senken.
   };
 
   // Verweise auf die Inhalte (inhalte.js) und auf die Elemente der Seite ar.html
@@ -172,13 +174,16 @@
     return zeilen;
   }
   const TB = 1024, RAND = 44, INNEN = TB - 2 * RAND;
-  const BILD_H = Math.round(INNEN / 2); // Bildformat 2:1 wie auf der Website
+  const BILD_H = Math.round(INNEN * 2 / 3); // Bildformat 3:2 wie auf der Website (seit 14.12.2026, vorher 2:1)
   const TITEL_PX = 46, TITEL_LH = 56, TEXT_PX = 40, TEXT_LH = 56, NACHWEIS_PX = 20;
 
   // Berechnet vorab, wie hoch eine Tafel wird (damit alle sechs Tafeln gleich hoch sind)
   function tafelLayout(ctx, p) {
     let y = RAND + BILD_H;
-    if (p.bildnachweis) y += 34;
+    // Bildnachweis: wird bei Bedarf auf mehrere Zeilen umgebrochen (26 Pixel pro Zeile)
+    ctx.font = "400 " + NACHWEIS_PX + "px " + SCHRIFT;
+    const nachweisZeilen = p.bildnachweis ? umbrechen(ctx, p.bildnachweis, INNEN) : [];
+    if (nachweisZeilen.length) y += nachweisZeilen.length * 26 + 8;
     y += 34;
     ctx.font = "700 " + TITEL_PX + "px " + SCHRIFT;
     const titelZeilen = umbrechen(ctx, p.titel, INNEN - 92);
@@ -186,17 +191,17 @@
     ctx.font = "400 " + TEXT_PX + "px " + SCHRIFT;
     const textZeilen = umbrechen(ctx, p.text, INNEN);
     y += textZeilen.length * TEXT_LH + RAND;
-    return { hoehe: y, titelZeilen, textZeilen };
+    return { hoehe: y, titelZeilen, textZeilen, nachweisZeilen };
   }
 
-  // Malt eine komplette Tafel: weißer Hintergrund, Foto (auf 2:1 zugeschnitten), Nummer, Titel, Text
+  // Malt eine komplette Tafel: weißer Hintergrund, Foto (auf 3:2 zugeschnitten), Nummer, Titel, Text
   function zeichneTafel(p, bild, H) {
     const c = document.createElement("canvas"); c.width = TB; c.height = H;
     const ctx = c.getContext("2d");
     const L = tafelLayout(ctx, p);
     ctx.fillStyle = "#ffffff"; SchleiKarte.rundRechteck(ctx, 2, 2, TB - 4, H - 4, 40); ctx.fill();
     ctx.strokeStyle = "#cfd3c2"; ctx.lineWidth = 4; ctx.stroke();
-    // Bild (zugeschnitten auf 2:1)
+    // Bild (zugeschnitten auf 3:2)
     ctx.save(); SchleiKarte.rundRechteck(ctx, RAND, RAND, INNEN, BILD_H, 22); ctx.clip();
     if (bild) {
       const s = Math.max(INNEN / bild.naturalWidth, BILD_H / bild.naturalHeight);
@@ -210,9 +215,10 @@
     ctx.restore();
     let y = RAND + BILD_H;
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-    if (p.bildnachweis) {
+    if (L.nachweisZeilen.length) {
       ctx.fillStyle = "#8a929a"; ctx.font = "400 " + NACHWEIS_PX + "px " + SCHRIFT;
-      ctx.fillText(p.bildnachweis, RAND, y + 28); y += 34;
+      L.nachweisZeilen.forEach((z, k) => ctx.fillText(z, RAND, y + 28 + k * 26));
+      y += L.nachweisZeilen.length * 26 + 8;
     }
     y += 34;
     // Nummer
@@ -424,7 +430,9 @@
     try {
       const s = await navigator.xr.requestSession("immersive-ar", { optionalFeatures: ["local-floor", "hand-tracking"] });
       xrSitzung = s; vorschauAktiv = false; panel.style.display = "none"; hinweis.style.display = "none";
-      s.updateRenderState({ baseLayer: new XRWebGLLayer(s, gl, { alpha: true, antialias: true }) });
+      // framebufferScaleFactor > 1 rechnet das Bild in höherer Auflösung: Text wird schärfer (CFG.schaerfe)
+      const skal = Math.min(Math.max(CFG.schaerfe || 1, 0.5), 2);
+      s.updateRenderState({ baseLayer: new XRWebGLLayer(s, gl, { alpha: true, antialias: true, framebufferScaleFactor: skal }) });
       try { xrRaum = await s.requestReferenceSpace("local-floor"); } catch (e) { xrRaum = await s.requestReferenceSpace("local"); }
       platziert = false; vomNutzerPlatziert = false;
       s.addEventListener("squeeze", platziereMitController);
@@ -448,6 +456,7 @@
     const mess = document.createElement("canvas").getContext("2d");
     const H = Math.ceil(Math.max(...daten.punkte.map(p => tafelLayout(mess, p).hoehe)) / 8) * 8;
     tafelH = CFG.tafelBreite * H / TB;
+    await SchleiKarte.laden();   // Kartenbild bilder/karte.jpg abwarten
     const kc = document.createElement("canvas"); kc.width = 2048; kc.height = Math.round(2048 / SchleiKarte.SEITENVERHAELTNIS);
     SchleiKarte.zeichne(kc.getContext("2d"), kc.width, kc.height, daten.punkte);
     kartenH = CFG.kartenBreite * kc.height / kc.width;
