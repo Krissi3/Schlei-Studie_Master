@@ -1,51 +1,11 @@
-/*
-  ============================================================
-  inhalte.js – die gemeinsamen Inhalte für BEIDE Bedingungen
-  ============================================================
-  Website (website.html) und AR-Szene (ar.html) lesen beide diese Datei.
-  Texte, Bilder und Bildnachweise änderst du NUR hier. So bleiben beide
-  Bedingungen automatisch identisch.
-
-  Wie die Datei aufgebaut ist (JavaScript-Grundlagen):
-  - "window.SCHLEI = { ... }" legt ein Objekt mit dem Namen SCHLEI an.
-    Ein Objekt ist eine Sammlung von Feldern in der Form  name: wert.
-  - "punkte: [ ... ]" ist eine Liste (Array) mit sechs Objekten, eines pro Infopunkt.
-  - Texte stehen in Anführungszeichen "…". Zwischen den Feldern steht ein Komma.
-    Fehlt ein Komma oder ein Anführungszeichen, zeigt die Seite nichts mehr an.
-    Den Fehler siehst du dann im Browser mit F12 unter "Konsole".
-
-  Die Felder eines Punktes:
-  - nr:           Nummer auf Karte und Tafel
-  - titel, text:  Überschrift und Infotext
-  - bild:         Pfad zum Foto im Ordner "bilder"
-  - bildnachweis: Urheber und Lizenz (steht klein unter dem Bild)
-  - ort:          Lage der Nummer auf der Karte; lon = Längengrad (9,…), lat = Breitengrad (54,…)
-                  Achtung: OpenStreetMap zeigt die Reihenfolge Breitengrad, Längengrad.
-                  Seit 14.12.2026 ist die Karte ein Ausschnitt aus OpenStreetMap (bilder/karte.jpg).
-                  Die Punkte 2 und 3 sind Themen ohne festen Ort; sie liegen auf der Wasserfläche.
-                  Punkt 1 steht an der Schleimündung (Ort des Fotos).
-
-  Reihenfolge (seit 14.12.2026): erst der Überblick, dann die Orte von West nach Ost.
-  1 Die Schlei – ein Arm der Ostsee, 2 Naturpark Schlei, 3 Ein nachhaltiges Reiseziel,
-  4 Haithabu, 5 Arnis, 6 Der Heringszaun in Kappeln.
-  AR: obere Reihe 1–3 (Überblick), untere Reihe 4–6 (Orte). Website: linke Spalte 1–3, rechte Spalte 4–6.
-  Die Fotodateien behalten ihre Namen: Punkt 5 (Arnis) zeigt bilder/6.jpg, Punkt 6 (Heringszaun) bilder/5.jpg.
-
-  Die Fotos stammen von Wikimedia Commons (Lizenzen am 13.12.2026 geprüft).
-  Texte seit 14.12.2026 abends Satz für Satz an den Quellen geprüft (Tab „Belege Infotexte“);
-  geändert: Infopunkt 1 (ohne „schmaler“, Förden-Satz), 2 (ohne „langsam“), 5 (Einwohnerzahl statt Fläche), 6 („Reuse“).
-  Bildnachweise seit 14.12.2026 einheitlich: Foto: © Urheber / Wikimedia Commons / „Dateititel“ / Lizenz / Ausschnitt.
-  Das Muster enthält alle Angaben, die Rabich und Raschka auf ihren Commons-Seiten verlangen (Name, ©, Commons, Titel, Lizenz).
-  Die genauen Dateinamen und Download-Links stehen in bilder/LIESMICH.txt.
-*/
 window.SCHLEI = {
   titel: "Die Schlei",
   untertitel: "Sechs Informationspunkte zur Schlei-Region",
   punkte: [
     {
       nr: 1,
-      titel: "Die Schlei – ein Arm der Ostsee",
-      text: "Die Schlei ist kein Fluss, sondern ein Meeresarm der Ostsee, dessen Landschaft von der letzten Eiszeit geformt wurde. Fachleute zählen sie zu den Förden. Die Schlei reicht rund 42 Kilometer weit von Schleimünde an der Ostsee bis nach Schleswig. Ihre Uferlinie ist etwa 151 Kilometer lang.",
+      titel: "Die Schlei - Kein Fluss",
+      text: "Die Schlei erstreckt sich über 42 Kilometer von Schleimünde bis Schleswig und bildet einen tief ins Binnenland reichenden Meeresarm der Ostsee. Geologisch betrachtet handelt es sich weder um einen Fluss noch um eine Förde, vielmehr ist sie eine während der Wechsel-Eiszeit entstandene Schmelzwasserrinne, die sich mit einer Mischung aus Süß- und Salzwasser gefüllt hat. Ein weiteres charakteristisches Merkmal der Schlei ist ihre etwa 151 Kilometer lange Uferlinie, die eine vielfältige Küstenlandschaft aufweist.",
       bild: "bilder/1.jpg",            // Commons: "Mündung Schlei.jpg"
       bildnachweis: "Foto: © Nexo20 / Wikimedia Commons / „Mündung Schlei“ / CC BY-SA 4.0 / Ausschnitt",
       ort: { lon: 10.0363, lat: 54.6714 }  // Lage laut Commons-Seite des Fotos
@@ -53,40 +13,40 @@ window.SCHLEI = {
     {
       nr: 2,
       titel: "Naturpark Schlei",
-      text: "Die Schlei ist das Herzstück des Naturparks Schlei, des nördlichsten Naturparks in Deutschland. Erkunden lässt sich die Landschaft am besten zu Fuß, mit dem Fahrrad oder auf dem Wasser.",
+      text: "Der nördlichste Naturpark Deutschlands, welcher im Nordosten Schleswig-Holsteins liegt, ist der seit 2008 als Großschutzgebiet etablierte Naturpark Schlei. Die Trägerschaft des Schutzgebiets liegt bei einem gemeinnützigen Verein, der von den umliegenden Gemeinden geführt wird. Im Zentrum des Parks liegt die Schlei, die zusammen mit der umliegenden Kulturlandschaft einen Übergang zwischen Land- und Wasserökosystemen bildet. Hauptanliegen des Naturparks ist es die Biodiversität zu bewahren und für Besucher zugänglich zu machen.",
       bild: "bilder/2.jpg",            // Commons: "Rapsblüte in typischer Knicklandschaft im Naturpark Schlei.jpg"
       bildnachweis: "Foto: © ThomasLendt / Wikimedia Commons / „Rapsblüte in typischer Knicklandschaft im Naturpark Schlei“ / CC BY-SA 4.0 / Ausschnitt",
       ort: { lon: 9.6614, lat: 54.5110 }  // Thema: auf der Wasserfläche der Großen Breite
     },
     {
       nr: 3,
-      titel: "Ein nachhaltiges Reiseziel",
-      text: "Die Urlaubsregion Ostseefjord Schlei ist seit 2018 als nachhaltiges Reiseziel zertifiziert. Statt auf immer mehr Gäste setzt die Region bewusst auf Qualität und auf begrenztes Wachstum.",
+      titel: "Nachhaltiger Wachstum",
+      text: "Die Region Schlei trägt seit 2018 das Zertifikat für nachhaltige Reiseziele und richtet ihre touristische Strategie entschlossen danach aus. Aufgrund der steigenden Besucherzahlen verlagerte sich der Fokus auf den Erhalt der einzigartigen Naturlandschaft sowie den Erlebniswert. Dadurch wandelte sich der Ansatz in der Destinationsentwicklung vom reinen Marketing und quantitativem Gästezuwachs hin zu einer qualitätsorientierten, verantwortungsvollen Ausrichtung.",
       bild: "bilder/3.jpg",            // Commons: "Ein Fischerboot am Ufer der Schlei.jpg"
       bildnachweis: "Foto: © JuttaGreen / Wikimedia Commons / „Ein Fischerboot am Ufer der Schlei“ / CC BY-SA 4.0 / Ausschnitt",
       ort: { lon: 9.8845, lat: 54.6125 }  // Thema: auf der Schlei zwischen Lindaunis und Arnis
     },
     {
       nr: 4,
-      titel: "Haithabu",
-      text: "Nahe der Stadt Schleswig lag die Wikingersiedlung Haithabu. Im frühen Mittelalter war sie einer der wichtigsten Handelsorte Nordeuropas. Gemeinsam mit dem Danewerk gehört Haithabu seit 2018 zum UNESCO-Welterbe.",
+      titel: "UNESCO-Welterbe Haithabu",
+      text: "Als Vermächtnis des frühen Mittelalters verdeutlichen Haithabu und das Danewerk die historische Relevanz der Wikingerzeit. Durch ihre strategische Position an der Schleswiger Landenge, der engsten Verbindung zwischen Nord- und Ostsee, kontrollierten sie die Grenze zwischen Skandinavien und Kontinentaleuropa, was einen regen interregionalen Warenaustausch begünstigte. Aufgrund dieser geschichtlichen Bedeutung gehört der archäologische Grenzkomplex bereits seit 2018 zum UNESCO-Welterbe.",
       bild: "bilder/4.jpg",            // Commons: "Haithabu-Wikingerhaeuser.JPG"
       bildnachweis: "Foto: Frank Baldus (Ökologix) / Wikimedia Commons / „Haithabu-Wikingerhaeuser“ / gemeinfrei / Ausschnitt",
       ort: { lon: 9.566, lat: 54.491 }
     },
     {
       nr: 5,
-      titel: "Arnis",
-      text: "An der Schlei liegt auch Arnis, mit knapp 300 Einwohnern die kleinste Stadt Deutschlands. Gegründet wurde Arnis 1667 von Familien aus Kappeln.",
-      bild: "bilder/6.jpg",            // Commons: "Arnis, Anleger -- 2023 -- 1091.jpg"
+      titel: "Das kleine Arnis",
+      text: "Arnis entstand im Jahr 1667, nachdem sich 64 Kappelner Familien weigerten, dem Lehnsherrn Detlev von Rumohr auf Roest die Treue zu schwören, weswegen sie ihre Heimat verlassen mussten. Mit Erlaubnis von Herzog Christian Albrecht, dokumentiert in einer heute im Schleswiger Landesarchiv aufbewahrten Urkunde, besiedelten sie die damalige Insel Arnis. Inzwischen leben 260 Einwohner in Arnis, wodurch es Deutschlands kleinste Stadt ist.",
+      bild: "bilder/5.jpg",            // Commons: "Arnis, Anleger -- 2023 -- 1091.jpg"
       bildnachweis: "Foto: © Dietmar Rabich / Wikimedia Commons / „Arnis, Anleger -- 2023 -- 1091“ / CC BY-SA 4.0 / Ausschnitt",
       ort: { lon: 9.932, lat: 54.631 }
     },
     {
       nr: 6,
-      titel: "Der Heringszaun in Kappeln",
-      text: "In Kappeln steht ein historischer Heringszaun aus Holzpfählen – vermutlich der letzte seiner Art in Europa. Er wurde 1451 erstmals urkundlich erwähnt. Der Zaun nutzt den Zug der Heringe, die im Frühjahr zum Laichen in die Schlei schwimmen, und leitet sie in eine Reuse.",
-      bild: "bilder/5.jpg",            // Commons: "12-08 Kappeln Heringszaun 07.JPG"
+      titel: "Der hölzerne Heringszaun",
+      text: "Der ca. über 500 Jahre alte Kappelner Heringszaun gilt als das letzte noch aktive Bauwerk seiner Art in Europa. Er wurde 2021 mithilfe von widerstandsfähigem afrikanischem Eukalyptusholz umfangreich saniert. 1648 befanden sich, laut einer historischen Karte, 38 dieser Anlagen in der Schlei. Die Funktionsweise basiert auf einem speziellen Flechtwerk, welches die Fische gezielt in eine am Ende angebrachte Reuse leitet.",
+      bild: "bilder/6.jpg",            // Commons: "12-08 Kappeln Heringszaun 07.JPG"
       bildnachweis: "Foto: © Achim Raschka / Wikimedia Commons / „12-08 Kappeln Heringszaun 07“ / CC BY-SA 4.0 / Ausschnitt",
       ort: { lon: 9.9366, lat: 54.6606 }  // Lage laut Commons-Seite des Fotos
     }
