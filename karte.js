@@ -1,27 +1,3 @@
-/*
-  ============================================================
-  karte.js – die Karte der Schlei (Kartengrundlage: OpenStreetMap)
-  ============================================================
-  Seit dem 14.12.2026 ist die Karte ein Ausschnitt aus OpenStreetMap
-  (Standard-Kartenstil, Zoomstufe 12), gespeichert als bilder/karte.jpg.
-  Das Bild ist ein eigener Bildschirmausschnitt von openstreetmap.org
-  vom 14.12.2026; seine Ränder wurden durch Abgleich mit einer
-  georeferenzierten OSM-Kachel-Montage auf den Pixel genau bestimmt.
-  Darauf werden die Nummern 1–6, ein Titel, ein Nordpfeil und der
-  Pflichthinweis "© OpenStreetMap-Mitwirkende" gezeichnet.
-  Website UND AR-Szene rufen dieselbe Funktion auf, deshalb zeigen beide
-  genau dieselbe Karte.
-
-  SCHRITT 1  Kartenausschnitt: welche Längen- und Breitengrade das Bild zeigt
-  SCHRITT 2  Umrechnung Koordinate -> Pixel (Mercator-Projektion wie bei OpenStreetMap)
-  SCHRITT 3  Kartenbild laden
-  SCHRITT 4  Zeichnen: Kartenbild, Nummern, Titel, Nordpfeil, OSM-Hinweis
-  SCHRITT 5  Funktionen für website.html und ar.js bereitstellen
-
-  Canvas-Grundbefehle, die unten vorkommen:
-  drawImage() Bild malen · beginPath() neue Form · arc() Kreis · fill() Fläche füllen ·
-  stroke() Umriss zeichnen · fillText() Text schreiben. Die Farbe davor setzt fillStyle bzw. strokeStyle.
-*/
 (function () {
   // ---------- SCHRITT 1: Kartenausschnitt ----------
   // Diese Werte gehören zum Bild bilder/karte.jpg (1630 x 1132 Pixel).

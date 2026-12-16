@@ -1,34 +1,3 @@
-/*
-  ============================================================
-  ar.js – die AR-Szene für die Meta Quest 3
-  ============================================================
-  Eine Karte der Schlei liegt auf dem realen Tisch, darüber schweben sechs Infotafeln
-  in zwei Reihen (1–3 oben, 4–6 unten), mit denselben Texten und Bildern wie auf der Website.
-
-  Bedienung (Versuchsleitung):
-  - "AR starten" drücken.
-  - Rechten Controller auf die Tischmitte halten und die Seitentaste (Grip) drücken:
-    Die Karte liegt dann genau dort. Erneutes Drücken setzt sie neu.
-  - Ohne Brille (PC) zeigt die Seite eine Vorschau.
-
-  Die Technik in einem Satz: Der Browser der Quest bietet über "WebXR" eine AR-Sitzung an.
-  In ihr zeichnen wir mit "WebGL" (Grafikkarte) für jedes Auge ein Bild, und die Brille legt
-  es über das Kamerabild der Umgebung (Passthrough).
-
-  SCHRITT 0  Einstellungen (Größen und Abstände in Metern)
-  SCHRITT 1  Mathematik: 4×4-Matrizen zum Verschieben, Drehen und Skalieren im Raum
-  SCHRITT 2  WebGL vorbereiten: kleines Grafikprogramm (Shader) und ein Rechteck als Grundform
-  SCHRITT 3  Texturen: Bilder an die Grafikkarte übergeben
-  SCHRITT 4  Tafeln, Nummern und Hinweis zuerst als normales 2D-Bild (Canvas) malen
-  SCHRITT 5  Szene anordnen: wo Karte, Stecknadeln und Tafeln im Raum stehen
-  SCHRITT 6  Szene zeichnen (für jedes Auge, viele Male pro Sekunde)
-  SCHRITT 7  Vorschau am PC ohne Brille
-  SCHRITT 8  WebXR: AR-Sitzung starten, Controller abfragen, Bild für jedes Auge ausgeben
-  SCHRITT 9  Start: Inhalte laden, Texturen bauen, prüfen ob AR verfügbar ist
-
-  Hinweis: Dieser Code arbeitet ohne Hilfsbibliothek direkt mit WebGL und ist deshalb
-  technisch. Für einen eigenen Nachbau sind Bibliotheken wie A-Frame oder three.js einfacher.
-*/
 (function () {
   "use strict";
 
