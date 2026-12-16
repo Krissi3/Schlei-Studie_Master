@@ -21,7 +21,7 @@ window.SCHLEI = {
     {
       nr: 3,
       titel: "Nachhaltiger Wachstum",
-      text: "Die Region Schlei trägt seit 2018 das Zertifikat für nachhaltige Reiseziele und richtet ihre touristische Strategie entschlossen danach aus. Aufgrund der steigenden Besucherzahlen verlagerte sich der Fokus auf den Erhalt der einzigartigen Naturlandschaft sowie den Erlebniswert. Dadurch wandelte sich der Ansatz in der Destinationsentwicklung vom reinen Marketing und quantitativem Gästezuwachs hin zu einer qualitätsorientierten, verantwortungsvollen Ausrichtung.",
+      text: "Die Region Schlei trägt seit 2018 das Zertifikat für nachhaltige Reiseziele und richtet ihre touristische Strategie entschlossen danach aus. Aufgrund der steigenden Besucherzahlen verlagerte sich der Fokus auf den Erhalt der einzigartigen Naturlandschaft sowie den Erlebniswert. Dadurch wandelte sich die Ausrichtung in der Destinationsentwicklung vom reinen Marketing und quantitativem Gästezuwachs hin zu einem qualitätsorientierten und verantwortungsvollen Ansatz.",
       bild: "bilder/3.jpg",            // Commons: "Ein Fischerboot am Ufer der Schlei.jpg"
       bildnachweis: "Foto: © JuttaGreen / Wikimedia Commons / „Ein Fischerboot am Ufer der Schlei“ / CC BY-SA 4.0 / Ausschnitt",
       ort: { lon: 9.8845, lat: 54.6125 }  // Thema: auf der Schlei zwischen Lindaunis und Arnis
@@ -37,7 +37,7 @@ window.SCHLEI = {
     {
       nr: 5,
       titel: "Das kleine Arnis",
-      text: "Arnis entstand im Jahr 1667, nachdem sich 64 Kappelner Familien weigerten, dem Lehnsherrn Detlev von Rumohr auf Roest die Treue zu schwören, weswegen sie ihre Heimat verlassen mussten. Mit Erlaubnis von Herzog Christian Albrecht, dokumentiert in einer heute im Schleswiger Landesarchiv aufbewahrten Urkunde, besiedelten sie die damalige Insel Arnis. Inzwischen leben 260 Einwohner in Arnis, wodurch es Deutschlands kleinste Stadt ist.",
+      text: "Arnis entstand im Jahr 1667, nachdem sich 64 Kappelner Familien weigerten, dem Lehnsherrn Detlev von Rumohr auf Roest die Treue zu schwören. Mit Erlaubnis von Herzog Christian Albrecht, dokumentiert in einer heute im Schleswiger Landesarchiv aufbewahrten Urkunde, besiedelten sie die damalige Insel Arnis. Inzwischen leben 260 Einwohner in Arnis, wodurch es Deutschlands kleinste Stadt ist.",
       bild: "bilder/5.jpg",            // Commons: "Arnis, Anleger -- 2023 -- 1091.jpg"
       bildnachweis: "Foto: © Dietmar Rabich / Wikimedia Commons / „Arnis, Anleger -- 2023 -- 1091“ / CC BY-SA 4.0 / Ausschnitt",
       ort: { lon: 9.932, lat: 54.631 }
@@ -45,7 +45,7 @@ window.SCHLEI = {
     {
       nr: 6,
       titel: "Der hölzerne Heringszaun",
-      text: "Der ca. über 500 Jahre alte Kappelner Heringszaun gilt als das letzte noch aktive Bauwerk seiner Art in Europa. Er wurde 2021 mithilfe von widerstandsfähigem afrikanischem Eukalyptusholz umfangreich saniert. 1648 befanden sich, laut einer historischen Karte, 38 dieser Anlagen in der Schlei. Die Funktionsweise basiert auf einem speziellen Flechtwerk, welches die Fische gezielt in eine am Ende angebrachte Reuse leitet.",
+      text: "Der ca. über 500 Jahre alte Kappelner Heringszaun gilt als das letzte noch aktive Bauwerk seiner Art in Europa und wurde 2021 mithilfe von widerstandsfähigem afrikanischen Eukalyptusholz umfangreich saniert. Die Funktionsweise basiert auf einem speziellen Flechtwerk, welches die Fische gezielt in eine am Ende angebrachte Reuse leitet. 1648 befanden sich, laut einer historischen Karte, noch 38 dieser Anlagen in der Schlei.",
       bild: "bilder/6.jpg",            // Commons: "12-08 Kappeln Heringszaun 07.JPG"
       bildnachweis: "Foto: © Achim Raschka / Wikimedia Commons / „12-08 Kappeln Heringszaun 07“ / CC BY-SA 4.0 / Ausschnitt",
       ort: { lon: 9.9366, lat: 54.6606 }  // Lage laut Commons-Seite des Fotos
