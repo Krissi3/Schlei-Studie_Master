@@ -5,7 +5,7 @@ window.SCHLEI = {
     {
       nr: 1,
       titel: "Die Schlei - Kein Fluss",
-      text: "Die Schlei erstreckt sich über 42 Kilometer von Schleimünde bis Schleswig und bildet einen tief ins Binnenland reichenden Meeresarm der Ostsee. Geologisch betrachtet handelt es sich weder um einen Fluss noch um eine Förde, vielmehr ist sie eine während der Wechsel-Eiszeit entstandene Schmelzwasserrinne, die sich mit einer Mischung aus Süß- und Salzwasser gefüllt hat. Ein weiteres charakteristisches Merkmal der Schlei ist ihre etwa 151 Kilometer lange Uferlinie, die eine vielfältige Küstenlandschaft aufweist.",
+      text: "Die Schlei erstreckt sich über 42 Kilometer von Schleimünde bis Schleswig und bildet einen tief ins Binnenland reichenden Meeresarm der Ostsee. Geologisch betrachtet handelt es sich weder um einen Fluss noch um eine Förde, vielmehr ist sie eine während der Weichsel-Eiszeit entstandene Schmelzwasserrinne, die sich mit einer Mischung aus Süß- und Salzwasser gefüllt hat. Ein weiteres charakteristisches Merkmal der Schlei ist ihre etwa 151 Kilometer lange Uferlinie, die eine vielfältige Küstenlandschaft aufweist.",
       bild: "bilder/1.jpg",            // Commons: "Mündung Schlei.jpg"
       bildnachweis: "Foto: © Nexo20 / Wikimedia Commons / „Mündung Schlei“ / CC BY-SA 4.0 / Ausschnitt",
       ort: { lon: 10.0363, lat: 54.6714 }  // Lage laut Commons-Seite des Fotos
@@ -13,14 +13,14 @@ window.SCHLEI = {
     {
       nr: 2,
       titel: "Naturpark Schlei",
-      text: "Der nördlichste Naturpark Deutschlands, welcher im Nordosten Schleswig-Holsteins liegt, ist der seit 2008 als Großschutzgebiet etablierte Naturpark Schlei. Die Trägerschaft des Schutzgebiets liegt bei einem gemeinnützigen Verein, der von den umliegenden Gemeinden geführt wird. Im Zentrum des Parks liegt die Schlei, die zusammen mit der umliegenden Kulturlandschaft einen Übergang zwischen Land- und Wasserökosystemen bildet. Hauptanliegen des Naturparks ist es die Biodiversität zu bewahren und für Besucher zugänglich zu machen.",
+      text: "Der nördlichste Naturpark Deutschlands, welcher im Nordosten Schleswig-Holsteins liegt, ist der seit 2008 als Großschutzgebiet etablierte Naturpark Schlei. Die Trägerschaft des Schutzgebiets liegt bei einem gemeinnützigen Verein, der von den umliegenden Gemeinden geführt wird. Im Zentrum des Parks liegt die Schlei, die zusammen mit der umliegenden Kulturlandschaft einen Übergang zwischen Land- und Wasserökosystemen bildet. Hauptanliegen des Naturparks ist es, die Biodiversität zu bewahren und für Besucher zugänglich zu machen.",
       bild: "bilder/2.jpg",            // Commons: "Rapsblüte in typischer Knicklandschaft im Naturpark Schlei.jpg"
       bildnachweis: "Foto: © ThomasLendt / Wikimedia Commons / „Rapsblüte in typischer Knicklandschaft im Naturpark Schlei“ / CC BY-SA 4.0 / Ausschnitt",
       ort: { lon: 9.6614, lat: 54.5110 }  // Thema: auf der Wasserfläche der Großen Breite
     },
     {
       nr: 3,
-      titel: "Nachhaltiger Wachstum",
+      titel: "Nachhaltiges Wachstum",
       text: "Die Region Schlei trägt seit 2018 das Zertifikat für nachhaltige Reiseziele und richtet ihre touristische Strategie entschlossen danach aus. Aufgrund der steigenden Besucherzahlen verlagerte sich der Fokus auf den Erhalt der einzigartigen Naturlandschaft sowie den Erlebniswert. Dadurch wandelte sich die Ausrichtung in der Destinationsentwicklung vom reinen Marketing und quantitativem Gästezuwachs hin zu einem qualitätsorientierten und verantwortungsvollen Ansatz.",
       bild: "bilder/3.jpg",            // Commons: "Ein Fischerboot am Ufer der Schlei.jpg"
       bildnachweis: "Foto: © JuttaGreen / Wikimedia Commons / „Ein Fischerboot am Ufer der Schlei“ / CC BY-SA 4.0 / Ausschnitt",
@@ -45,7 +45,7 @@ window.SCHLEI = {
     {
       nr: 6,
       titel: "Der hölzerne Heringszaun",
-      text: "Der ca. über 500 Jahre alte Kappelner Heringszaun gilt als das letzte noch aktive Bauwerk seiner Art in Europa und wurde 2021 mithilfe von widerstandsfähigem afrikanischen Eukalyptusholz umfangreich saniert. Die Funktionsweise basiert auf einem speziellen Flechtwerk, welches die Fische gezielt in eine am Ende angebrachte Reuse leitet. 1648 befanden sich, laut einer historischen Karte, noch 38 dieser Anlagen in der Schlei.",
+      text: "Der über 500 Jahre alte Kappelner Heringszaun gilt als das letzte noch aktive Bauwerk seiner Art in Europa und wurde 2021 mithilfe von widerstandsfähigem afrikanischen Eukalyptusholz umfangreich saniert. Die Funktionsweise basiert auf einem speziellen Flechtwerk, welches die Fische gezielt in eine am Ende angebrachte Reuse leitet. 1648 befanden sich, laut einer historischen Karte, noch 38 dieser Anlagen in der Schlei.",
       bild: "bilder/6.jpg",            // Commons: "12-08 Kappeln Heringszaun 07.JPG"
       bildnachweis: "Foto: © Achim Raschka / Wikimedia Commons / „12-08 Kappeln Heringszaun 07“ / CC BY-SA 4.0 / Ausschnitt",
       ort: { lon: 9.9366, lat: 54.6606 }  // Lage laut Commons-Seite des Fotos
