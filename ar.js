@@ -13,9 +13,18 @@
     zeilenAbstand: 0.05,      // Lücke zwischen den Reihen (Meter)
     tischUnterAugen: 0.85,    // nur für die automatische Erstplatzierung (Meter)
     stecknadeln: true,        // kleine Nummern-Stecknadeln über den Punkten
-    schaerfe: 1.4             // Renderauflösung: 1 = Standard der Brille, höher = schärfer, aber mehr Rechenlast.
+    schaerfe: 1.4,            // Renderauflösung: 1 = Standard der Brille, höher = schärfer, aber mehr Rechenlast.
                               // Ruckelt das Bild, wieder auf 1.2 oder 1 senken.
+    betrachtungszeitSekunden: 300  // 300 Sekunden = 5 Minuten. Steht auch in website.html – bei einer Änderung beide anpassen.
   };
+
+  // Betrachtungszeit (seit 16.12.2026): Erst die Karte mit der Seitentaste (Grip) platzieren. Dann erscheint
+  // der Knopf "Start"; ein Druck auf den Abzug (Trigger) zeigt Karte und Tafeln und startet die Zeit.
+  // Vorher sind keine Inhalte zu sehen. Nach Ablauf wird die Ansicht schwarz.
+  // Zum Testen: ar.html?sekunden=20 läuft nur 20 Sekunden.
+  const testSekunden = Number(new URLSearchParams(location.search).get("sekunden"));
+  const DAUER_MS = (testSekunden > 0 ? testSekunden : CFG.betrachtungszeitSekunden) * 1000;
+  let startZeit = null, abgelaufen = false, arVerfuegbar = false;
 
   // Verweise auf die Inhalte (inhalte.js) und auf die Elemente der Seite ar.html
   const daten = window.SCHLEI;
@@ -234,6 +243,24 @@
     return c;
   }
 
+  // Knopf "Start" für die AR-Szene (erscheint nach dem Platzieren der Karte)
+  function zeichneStartKnopf() {
+    const c = document.createElement("canvas"); c.width = 1024; c.height = 300;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#b8410e"; SchleiKarte.rundRechteck(ctx, 2, 2, 1020, 296, 48); ctx.fill();
+    ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = "700 120px " + SCHRIFT; ctx.fillText("Start", 512, 125);
+    ctx.font = "400 40px " + SCHRIFT; ctx.fillText("Abzug (Trigger) drücken", 512, 235);
+    return c;
+  }
+
+  // Färbt die Zeichenfläche der 2D-Seite schwarz (vor dem Start in der Brille und nach Ablauf der Zeit)
+  function schwarzerHintergrund() {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  }
+
   // Lädt ein Foto; fehlt die Datei, kommt null zurück und die Tafel zeigt einen Platzhalter
   function ladeBild(src) {
     return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
@@ -296,29 +323,38 @@
       const mt = M.mul(mPlatz, M.mul(M.trans(0, -0.003, 0), M.mul(flach, M.scale(1.6, 1.0, 1))));
       quad(M.mul(VP, mt), null, [0.42, 0.31, 0.22, 1]);
     }
-    // Karte
-    const mk = M.mul(mPlatz, M.mul(M.trans(0, 0.002, 0), M.mul(flach, M.scale(CFG.kartenBreite, kartenH, 1))));
-    quad(M.mul(VP, mk), tex.karte);
-    // Stecknadeln
-    if (CFG.stecknadeln) {
-      markerLokal.forEach((m, i) => {
-        const w = M.punkt(mPlatz, m);
-        const yaw = Math.atan2(kopf[0] - w[0], kopf[2] - w[2]);
-        const stiel = M.mul(M.trans(w[0], w[1] + PIN_H / 2, w[2]), M.mul(M.rotY(yaw), M.scale(0.004, PIN_H, 1)));
-        quad(M.mul(VP, stiel), null, [0.95, 0.95, 0.95, 1]);
-        const kopfM = M.mul(M.trans(w[0], w[1] + PIN_H + PIN_D / 2, w[2]), M.mul(M.rotY(yaw), M.scale(PIN_D, PIN_D, 1)));
-        quad(M.mul(VP, kopfM), tex.nummern[i]);
+    // In der Brille erscheinen Karte und Tafeln erst nach dem Druck auf "Start" (= Beginn der Betrachtungszeit)
+    const inhaltZeigen = !xrSitzung || startZeit !== null;
+    if (inhaltZeigen) {
+      // Karte
+      const mk = M.mul(mPlatz, M.mul(M.trans(0, 0.002, 0), M.mul(flach, M.scale(CFG.kartenBreite, kartenH, 1))));
+      quad(M.mul(VP, mk), tex.karte);
+      // Stecknadeln
+      if (CFG.stecknadeln) {
+        markerLokal.forEach((m, i) => {
+          const w = M.punkt(mPlatz, m);
+          const yaw = Math.atan2(kopf[0] - w[0], kopf[2] - w[2]);
+          const stiel = M.mul(M.trans(w[0], w[1] + PIN_H / 2, w[2]), M.mul(M.rotY(yaw), M.scale(0.004, PIN_H, 1)));
+          quad(M.mul(VP, stiel), null, [0.95, 0.95, 0.95, 1]);
+          const kopfM = M.mul(M.trans(w[0], w[1] + PIN_H + PIN_D / 2, w[2]), M.mul(M.rotY(yaw), M.scale(PIN_D, PIN_D, 1)));
+          quad(M.mul(VP, kopfM), tex.nummern[i]);
+        });
+      }
+      // Infotafeln
+      tafelPos.forEach((t, i) => {
+        const m = M.mul(mPlatz, M.mul(M.trans(t.x, t.y, t.z), M.mul(M.rotY(t.yaw), M.scale(CFG.tafelBreite, tafelH, 1))));
+        quad(M.mul(VP, m), tex.tafeln[i]);
       });
     }
-    // Infotafeln
-    tafelPos.forEach((t, i) => {
-      const m = M.mul(mPlatz, M.mul(M.trans(t.x, t.y, t.z), M.mul(M.rotY(t.yaw), M.scale(CFG.tafelBreite, tafelH, 1))));
-      quad(M.mul(VP, m), tex.tafeln[i]);
-    });
     // Platzierungshinweis
     if (!vomNutzerPlatziert && tex.hinweis && xrSitzung) {
       const m = M.mul(mPlatz, M.mul(M.trans(0, 0.22, 0.05), M.scale(0.42, 0.42 * 260 / 1024, 1)));
       quad(M.mul(VP, m), tex.hinweis);
+    }
+    // Knopf "Start": nach dem Platzieren, bis die Betrachtung beginnt (an derselben Stelle wie der Hinweis)
+    if (vomNutzerPlatziert && startZeit === null && tex.startKnopf && xrSitzung) {
+      const m = M.mul(mPlatz, M.mul(M.trans(0, 0.22, 0.05), M.scale(0.30, 0.30 * 300 / 1024, 1)));
+      quad(M.mul(VP, m), tex.startKnopf);
     }
   }
 
@@ -366,6 +402,7 @@
   }
   // Seitentaste (squeeze): Karte an die Position des Controllers legen, ausgerichtet vom Kopf weg
   function platziereMitController(e) {
+    if (abgelaufen) return;   // nach Ablauf der Zeit nichts mehr anzeigen
     const src = e.inputSource, raum = src.gripSpace || src.targetRaySpace;
     const p = e.frame.getPose(raum, xrRaum), v = e.frame.getViewerPose(xrRaum);
     if (!p || !v) return;
@@ -375,12 +412,22 @@
     platziere([a.x, a.y, a.z], f);
     vomNutzerPlatziert = true;
   }
+  // Abzug (select) nach dem Platzieren: Knopf "Start" – Karte und Tafeln erscheinen, die Betrachtungszeit beginnt.
+  // Nur mit dem Controller, nicht mit einer Handgeste, damit niemand versehentlich startet.
+  function starteBetrachtung(e) {
+    if (abgelaufen || startZeit !== null || !vomNutzerPlatziert) return;
+    if (e.inputSource && e.inputSource.hand) return;
+    startZeit = performance.now();
+  }
   // Wird für jedes Bild in der Brille aufgerufen (ca. 72–120-mal pro Sekunde)
   function xrFrame(t, frame) {
     const s = frame.session; s.requestAnimationFrame(xrFrame);
     const pose = frame.getViewerPose(xrRaum); if (!pose) return;
     const layer = s.renderState.baseLayer;
     gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
+    // Zeit abgelaufen? Dann deckt Schwarz alles ab, auch das Kamerabild der Umgebung.
+    if (startZeit !== null && performance.now() - startZeit >= DAUER_MS) abgelaufen = true;
+    if (abgelaufen) { gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); return; }
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const kp = pose.transform.position, kopf = [kp.x, kp.y, kp.z];
     if (!platziert) {
@@ -405,10 +452,21 @@
       try { xrRaum = await s.requestReferenceSpace("local-floor"); } catch (e) { xrRaum = await s.requestReferenceSpace("local"); }
       platziert = false; vomNutzerPlatziert = false;
       s.addEventListener("squeeze", platziereMitController);
-      s.addEventListener("select", e => { if (!vomNutzerPlatziert) platziereMitController(e); });
+      s.addEventListener("select", e => { if (!vomNutzerPlatziert) platziereMitController(e); else starteBetrachtung(e); });
       s.addEventListener("end", () => {
-        xrSitzung = null; panel.style.display = ""; statusEl.textContent = "AR-Sitzung beendet.";
-        platziere([0, 0.75, 0], [0, 0, -1]); vorschauAktiv = true; vorschauGroesse(); requestAnimationFrame(vorschauFrame);
+        xrSitzung = null; panel.style.display = "";
+        platziere([0, 0.75, 0], [0, 0, -1]);
+        if (abgelaufen) {
+          // Nach Ablauf bleibt alles schwarz; für die nächste Person die Seite neu laden
+          schwarzerHintergrund(); startBtn.disabled = true;
+          statusEl.textContent = "Zeit abgelaufen. Für die nächste Person die Seite neu laden.";
+        } else if (arVerfuegbar) {
+          // Brille: keine Vorschau der Inhalte auf der 2D-Seite (die Zeit läuft ggf. weiter)
+          schwarzerHintergrund(); statusEl.textContent = "AR-Sitzung beendet.";
+        } else {
+          statusEl.textContent = "AR-Sitzung beendet.";
+          vorschauAktiv = true; vorschauGroesse(); requestAnimationFrame(vorschauFrame);
+        }
       });
       s.requestAnimationFrame(xrFrame);
     } catch (err) {
@@ -433,11 +491,11 @@
       karte: textur(kc),
       tafeln: daten.punkte.map((p, i) => textur(zeichneTafel(p, bilder[i], H))),
       nummern: daten.punkte.map(p => textur(zeichneNummer(p.nr))),
-      hinweis: textur(zeichneHinweis())
+      hinweis: textur(zeichneHinweis()),
+      startKnopf: textur(zeichneStartKnopf())
     };
     berechneLayout();
     platziere([0, 0.75, 0], [0, 0, -1]);
-    vorschauGroesse(); requestAnimationFrame(vorschauFrame);
 
     const fehlend = bilder.filter(b => !b).length;
     const bildInfo = fehlend ? " (" + fehlend + " Bild(er) fehlen noch im Ordner „bilder“)" : "";
@@ -445,10 +503,14 @@
     if (navigator.xr && navigator.xr.isSessionSupported) {
       try { arOk = await navigator.xr.isSessionSupported("immersive-ar"); } catch (e) { arOk = false; }
     }
+    arVerfuegbar = arOk;
     if (arOk) {
+      // In der Brille keine Vorschau hinter dem Startfeld, damit niemand die Inhalte vor dem Start sieht
+      vorschauAktiv = false; vorschauGroesse(); schwarzerHintergrund();
       statusEl.textContent = "Bereit." + bildInfo;
       startBtn.disabled = false; startBtn.addEventListener("click", starteAR);
     } else {
+      vorschauGroesse(); requestAnimationFrame(vorschauFrame);   // PC ohne Brille: Vorschau zum Prüfen
       statusEl.textContent = (window.isSecureContext ? "AR ist auf diesem Gerät nicht verfügbar." :
         "AR braucht eine HTTPS-Adresse.") + " Öffne die Seite im Browser der Meta Quest 3. Hier siehst du nur die Vorschau." + bildInfo;
       vorschauBtn.style.display = "";

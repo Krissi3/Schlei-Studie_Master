@@ -14,6 +14,8 @@
   SCHRITT 3  Er lädt inhalte.js (Texte) und karte.js (Zeichenfunktion der Karte).
   SCHRITT 4  Das Skript unten zeichnet die Karte in die mittlere Spalte
              und setzt die Tafeln 1–3 links und 4–6 rechts ein.
+             Seit 16.12.2026 (4e): Die Inhalte erscheinen erst nach dem Klick auf "Start";
+             nach 5 Minuten wird der Bildschirm schwarz.
 -->
 <html lang="de">
 <head>
@@ -71,9 +73,22 @@
     .karte { grid-column: 1 / -1; position: static; order: -1; }
   }
   @media (max-width: 700px) { main { grid-template-columns: 1fr; } }
+
+  /* Betrachtungszeit (seit 16.12.2026): Startknopf vorher, schwarzer Bildschirm nachher */
+  body.vorStart header, body.vorStart main { visibility: hidden; }        /* Inhalte erst nach dem Start zeigen */
+  #startschirm { position: fixed; inset: 0; z-index: 10; display: flex;
+    align-items: center; justify-content: center; background: var(--hintergrund); }
+  #startknopf { font: inherit; font-size: 22px; font-weight: 700; padding: 16px 52px;
+    border: 0; border-radius: 12px; background: var(--akzent); color: #fff; cursor: pointer; }
+  #schwarz { position: fixed; inset: 0; z-index: 20; background: #000; display: none; }
 </style>
 </head>
-<body>
+<body class="vorStart">
+<!-- Startbildschirm: Erst nach dem Klick auf "Start" erscheinen die Inhalte und die Zeit läuft -->
+<div id="startschirm"><button id="startknopf" type="button">Start</button></div>
+<!-- Schwarzer Bildschirm: deckt nach Ablauf der Betrachtungszeit alles ab -->
+<div id="schwarz"></div>
+
 <!-- ---------- SCHRITT 2: Grundgerüst (HTML) ---------- -->
 <header>
   <h1 id="titel"></h1>        <!-- wird in Schritt 4 mit "Die Schlei" gefüllt -->
@@ -139,6 +154,28 @@
   //     Dieselbe Reihenfolge wie in der AR-Szene (dort obere und untere Reihe).
   const links = document.getElementById("links"), rechts = document.getElementById("rechts");
   daten.punkte.forEach((p, i) => (i < 3 ? links : rechts).appendChild(tafel(p)));
+
+  // 4e: Betrachtungszeit. Nach dem Klick auf "Start" läuft die Zeit; danach wird der Bildschirm schwarz.
+  //     Die Zeit steht hier und in ar.js (CFG.betrachtungszeitSekunden) – bei einer Änderung beide anpassen.
+  //     Zum Testen: website.html?sekunden=20 läuft nur 20 Sekunden.
+  const BETRACHTUNGSZEIT_SEKUNDEN = 300;   // 300 Sekunden = 5 Minuten
+  const testSekunden = Number(new URLSearchParams(location.search).get("sekunden"));
+  const dauerMs = (testSekunden > 0 ? testSekunden : BETRACHTUNGSZEIT_SEKUNDEN) * 1000;
+
+  document.getElementById("startknopf").addEventListener("click", () => {
+    document.getElementById("startschirm").remove();   // Startknopf verschwindet
+    document.body.classList.remove("vorStart");          // Inhalte werden sichtbar
+    window.scrollTo(0, 0);
+    const ende = performance.now() + dauerMs;
+    const uhr = setInterval(() => {
+      if (performance.now() < ende) return;
+      clearInterval(uhr);
+      document.getElementById("schwarz").style.display = "block";   // alles schwarz
+      document.querySelector("header").style.visibility = "hidden";
+      document.querySelector("main").style.visibility = "hidden";
+      document.body.style.overflow = "hidden";                      // kein Scrollen mehr
+    }, 200);
+  }, { once: true });
 </script>
 </body>
 </html>
